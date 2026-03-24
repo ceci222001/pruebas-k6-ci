@@ -22,7 +22,6 @@ const BASE_URL = 'https://jsonplaceholder.typicode.com';
 
 export default function () {
 
-  // Vista 1: Lista de posts
   const postsRes = http.get(`${BASE_URL}/posts`);
   postsDuration.add(postsRes.timings.duration);
 
@@ -35,10 +34,15 @@ export default function () {
   errorRate.add(postsRes.status !== 200);
   sleep(1);
 
-  // Vista 2: Detalle de usuario
   const usersRes = http.get(`${BASE_URL}/users/1`);
   usersDuration.add(usersRes.timings.duration);
 
   check(usersRes, {
     'users: status 200':      (r) => r.status === 200,
-    'users: contiene nombre': (r) => JSON.parse(r.body).name
+    'users: contiene nombre': (r) => JSON.parse(r.body).name !== undefined,
+    'users: tiempo < 1500ms': (r) => r.timings.duration < 1500,
+  });
+
+  errorRate.add(usersRes.status !== 200);
+  sleep(1);
+}
